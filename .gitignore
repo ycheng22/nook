@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.vercel
+node_modules/
+dist/
+.angular/
+.venv/
+__pycache__/
+.ruff_cache/

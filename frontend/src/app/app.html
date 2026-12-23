@@ -1,0 +1,8 @@
+<main class="mx-auto max-w-xl p-10">
+  <h1 class="text-4xl font-bold">Nook</h1>
+  <p class="mt-4">API: {{ health.value()?.status ?? (health.error() ? 'not reachable' : 'checking') }}
+    ({{ health.value()?.environment ?? 'unknown' }})</p>
+  <p>Signed in as: {{ me.value()?.user ?? 'nobody' }}{{ me.value()?.is_owner ? ' (owner)' : '' }}</p>
+  <a class="mt-4 inline-block underline" href="/api/auth/login">Owner sign in</a>
+  <router-outlet />
+</main>
