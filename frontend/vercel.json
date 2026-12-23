@@ -1,7 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "dist/nook/browser",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://nook-api.vercel.app/api/$1" },
+    { "source": "/api/(.*)", "destination": "https://nook-api-pi.vercel.app/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
