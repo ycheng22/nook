@@ -3,22 +3,24 @@ import { RouterLink } from '@angular/router';
 import { CommentLink } from '../comment-link';
 import { Icon } from '../icon';
 import { LikeButton } from '../like-button';
-import { commentCount, ProjectStore } from '../project-store';
+import { LoadState } from '../load-state';
+import { ProjectStore } from '../project-store';
 import { Tags } from '../tags';
 
 @Component({
   selector: 'app-projects',
-  imports: [CommentLink, Icon, LikeButton, RouterLink, Tags],
+  imports: [CommentLink, Icon, LikeButton, LoadState, RouterLink, Tags],
   templateUrl: './projects.html',
 })
 export class ProjectsPage {
-  protected readonly projects = inject(ProjectStore).projects;
+  protected readonly store = inject(ProjectStore);
+  protected readonly projects = this.store.projects;
 
   // One row for each project, most liked first
   protected readonly rows = computed(() => {
     const most = Math.max(1, ...this.projects().map((p) => p.likes));
     return this.projects()
-      .map((p) => ({ ...p, commentCount: commentCount(p), width: (p.likes / most) * 100 }))
+      .map((p) => ({ ...p, width: (p.likes / most) * 100 }))
       .sort((a, b) => b.likes - a.likes);
   });
 
@@ -28,7 +30,7 @@ export class ProjectsPage {
     {
       label: 'Comments',
       icon: 'comment' as const,
-      value: sum(this.rows().map((r) => r.commentCount)),
+      value: sum(this.rows().map((r) => r.comment_count)),
     },
   ]);
 }

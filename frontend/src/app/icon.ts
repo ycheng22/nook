@@ -33,5 +33,5 @@ export type IconName = keyof typeof paths;
 export class Icon {
   readonly name = input.required<IconName>();
   readonly filled = input(false);
-  protected readonly path = computed(() => paths[this.name()]);
+  protected readonly path = computed(() => paths[this.name()] ?? paths.grid);
 }

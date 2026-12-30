@@ -5,14 +5,14 @@
     <span class="text-[#555]">{{ site.headlineStart }}</span> {{ site.headline }}
   </h1>
   <div class="flex flex-col gap-6 md:flex-row md:items-center md:gap-9">
-    <div class="flex shrink-0 pl-3">
+    <div class="flex min-h-14 shrink-0 pl-3 empty:hidden md:min-h-16">
       @for (project of store.projects(); track project.slug) {
         <a
           [routerLink]="['/projects', project.slug]"
           [attr.aria-label]="project.title"
           [title]="project.title"
-          [style.background]="project.iconBackground"
-          [style.color]="project.iconColor"
+          [style.background]="project.icon_background"
+          [style.color]="project.icon_color"
           class="-ml-3 grid size-14 place-items-center rounded-full border-4 border-[#e2e3e5] transition-transform hover:-translate-y-1.5 motion-reduce:transition-none md:size-16"
         >
           <app-icon [name]="project.icon" class="size-6" />
@@ -30,32 +30,36 @@
     <h2 class="text-[clamp(1.75rem,3.6vw,2.5rem)] leading-[1.12] tracking-[-0.03em]">
       Pinned projects
     </h2>
-    <a routerLink="/projects" class="text-link">See all {{ store.projects().length }} projects</a>
+    <a routerLink="/projects" class="text-link">See all projects</a>
   </div>
-  <div class="grid gap-6 md:-mx-6 md:grid-cols-2 lg:grid-cols-3">
-    @for (project of store.pinned(); track project.slug) {
-      <a
-        [routerLink]="['/projects', project.slug]"
-        class="group rounded-[20px] bg-white p-4 shadow-lift"
-      >
-        <img
-          [src]="project.image"
-          alt=""
-          width="960"
-          height="580"
-          class="w-full rounded-[14px] bg-well"
-        />
-        <div class="px-2.5 pt-5.5 pb-3">
-          <h3
-            class="mb-1.5 text-2xl leading-tight font-medium tracking-[-0.03em] group-hover:text-brand-deep"
-          >
-            {{ project.title }}
-          </h3>
-          <p class="text-soft">{{ project.summary }}</p>
-        </div>
-      </a>
-    }
-  </div>
+  @if (store.list.hasValue()) {
+    <div class="grid gap-6 md:-mx-6 md:grid-cols-2 lg:grid-cols-3">
+      @for (project of store.pinned(); track project.slug) {
+        <a
+          [routerLink]="['/projects', project.slug]"
+          class="group rounded-[20px] bg-white p-4 shadow-lift"
+        >
+          <img
+            [src]="project.image"
+            alt=""
+            width="960"
+            height="580"
+            class="w-full rounded-[14px] bg-well"
+          />
+          <div class="px-2.5 pt-5.5 pb-3">
+            <h3
+              class="mb-1.5 text-2xl leading-tight font-medium tracking-[-0.03em] group-hover:text-brand-deep"
+            >
+              {{ project.title }}
+            </h3>
+            <p class="text-soft">{{ project.summary }}</p>
+          </div>
+        </a>
+      }
+    </div>
+  } @else {
+    <app-load-state [resource]="store.list" />
+  }
 </section>
 
 <section class="grid gap-10 pt-22 md:grid-cols-[7fr_4fr] md:gap-14 md:pt-30">

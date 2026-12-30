@@ -31,10 +31,6 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    env:
-      # Fake values: loading the app needs them, but nothing connects
-      DATABASE_URL: postgresql://fake:fake@localhost:5432/fake
-      SESSION_SECRET: ci-only-not-a-real-secret
     steps:
       - uses: actions/checkout@v6
       - name: Install uv

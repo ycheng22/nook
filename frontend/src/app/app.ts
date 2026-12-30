@@ -1,6 +1,7 @@
 import { ViewportScroller } from '@angular/common';
 import { afterEveryRender, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { ProjectStore } from './project-store';
 import { site } from './site';
 
 @Component({
@@ -14,6 +15,7 @@ import { site } from './site';
 })
 export class App {
   protected readonly site = site;
+  protected readonly store = inject(ProjectStore);
 
   // Which menu item is raised. It follows what is on the screen.
   protected readonly active = signal<'projects' | 'contact' | null>(null);

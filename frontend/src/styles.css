@@ -78,6 +78,32 @@
   @apply inline-flex min-h-11 items-center font-medium underline decoration-[#b9bcc2] underline-offset-5 hover:decoration-current;
 }
 
+/* Text written in Markdown, on a project page */
+@utility article {
+  @apply max-w-[66ch] text-lg leading-[1.65];
+  & > * + * {
+    margin-top: 1.1em;
+  }
+  & :is(h2, h3) {
+    @apply mt-10 text-2xl leading-tight tracking-[-0.03em];
+  }
+  & a {
+    @apply text-brand-deep underline underline-offset-4;
+  }
+  & ul {
+    @apply list-disc pl-6;
+  }
+  & ol {
+    @apply list-decimal pl-6;
+  }
+  & blockquote {
+    @apply border-l-2 border-line pl-4 text-soft;
+  }
+  & pre {
+    @apply overflow-x-auto rounded-xl bg-well p-4 text-[15px];
+  }
+}
+
 @utility field {
   @apply w-full rounded-xl border border-[#cfd2d7] bg-white px-3.5 py-2.5 font-normal;
 }

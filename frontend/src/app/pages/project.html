@@ -13,59 +13,67 @@
     </h1>
     <p class="mt-3.5 text-xl text-soft">{{ project.summary }}</p>
     <app-tags [tags]="project.tags" class="mt-5 mb-7" />
-    <p class="max-w-[66ch] text-lg leading-[1.65] whitespace-pre-line">{{ project.body }}</p>
+    @if (detail.hasValue()) {
+      <div class="article" [innerHTML]="detail.value().body_html"></div>
+    } @else {
+      <app-load-state [resource]="detail" />
+    }
 
     <div class="mt-8 flex items-center gap-0.5 border-y border-line py-2">
       <app-like-button [project]="project" />
       <app-comment-link [project]="project" />
     </div>
 
-    <section id="comments" class="pt-16">
-      <h2 class="mb-5 text-[28px] leading-tight tracking-[-0.03em]">Comments</h2>
-      <ul class="mb-7 grid gap-3">
-        @for (comment of project.comments; track comment.id) {
-          <li
-            class="panel px-5 py-4.5"
-            [class]="comment.pending ? 'border-[#9dbffb] bg-[#f3f7ff]' : ''"
-          >
-            <p class="mb-1 flex flex-wrap gap-x-3">
-              <span class="font-semibold wrap-anywhere">{{ comment.author }}</span>
-              <span class="text-soft"
-                >{{ comment.postedOn | date: 'MMMM d'
-                }}{{ comment.pending ? ', only you can see this' : '' }}</span
-              >
-            </p>
-            <p class="wrap-anywhere whitespace-pre-line">{{ comment.body }}</p>
-          </li>
-        }
-      </ul>
+    @if (detail.hasValue()) {
+      <section id="comments" class="pt-16">
+        <h2 class="mb-5 text-[28px] leading-tight tracking-[-0.03em]">Comments</h2>
+        <ul class="mb-7 grid gap-3">
+          @for (comment of detail.value().comments; track comment.id) {
+            <li
+              class="panel px-5 py-4.5"
+              [class]="comment.pending ? 'border-[#9dbffb] bg-[#f3f7ff]' : ''"
+            >
+              <p class="mb-1 flex flex-wrap gap-x-3">
+                <span class="font-semibold wrap-anywhere">{{ comment.author }}</span>
+                <span class="text-soft"
+                  >{{ comment.created_at | date: 'MMMM d'
+                  }}{{ comment.pending ? ', waiting for ' + owner + ' to approve it' : '' }}</span
+                >
+              </p>
+              <p class="wrap-anywhere whitespace-pre-line">{{ comment.body }}</p>
+            </li>
+          }
+        </ul>
 
-      <form class="panel grid gap-3.5 p-6" [formRoot]="comment">
-        <label class="grid gap-1.5 font-medium">
-          Your name
-          <input class="field" autocomplete="name" [formField]="comment.author" />
-          @if (comment.author().touched() && comment.author().invalid()) {
-            <span class="text-[15px] text-error">{{ comment.author().errors()[0].message }}</span>
+        <form class="panel grid gap-3.5 p-6" [formRoot]="comment">
+          <label class="grid gap-1.5 font-medium">
+            Your name
+            <input class="field" autocomplete="name" [formField]="comment.author" />
+            @if (comment.author().touched() && comment.author().invalid()) {
+              <span class="text-[15px] text-error">{{ comment.author().errors()[0].message }}</span>
+            }
+          </label>
+          <label class="grid gap-1.5 font-medium">
+            Your comment
+            <textarea class="field min-h-26 resize-y" [formField]="comment.body"></textarea>
+            @if (comment.body().touched() && comment.body().invalid()) {
+              <span class="text-[15px] text-error">{{ comment.body().errors()[0].message }}</span>
+            }
+          </label>
+          <button class="btn btn-dark justify-self-start">Send comment</button>
+          @if (problem()) {
+            <p class="text-error" role="alert">{{ problem() }}</p>
           }
-        </label>
-        <label class="grid gap-1.5 font-medium">
-          Your comment
-          <textarea class="field min-h-26 resize-y" [formField]="comment.body"></textarea>
-          @if (comment.body().touched() && comment.body().invalid()) {
-            <span class="text-[15px] text-error">{{ comment.body().errors()[0].message }}</span>
-          }
-        </label>
-        <button class="btn btn-dark justify-self-start">Send comment</button>
-        <p class="text-soft" role="status">
-          {{
-            sent()
-              ? 'Added above. Comments are not saved yet, so it disappears when you refresh.'
-              : 'Comments are not saved yet. Yours will only show on your screen.'
-          }}
-        </p>
-      </form>
-    </section>
+          <p class="text-soft" role="status">
+            {{ sent() ? 'Comment sent. ' : '' }}{{ owner }} reads every comment before it appears
+            here.
+          </p>
+        </form>
+      </section>
+    }
   </article>
-} @else {
+} @else if (store.list.hasValue()) {
   <app-not-found />
+} @else {
+  <app-load-state [resource]="store.list" class="pt-20" />
 }
