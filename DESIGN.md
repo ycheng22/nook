@@ -33,6 +33,7 @@ Blue marks what a visitor can act on or has acted on. Don't use it as decoration
 | `action` | Icon with a number, for likes and comments |
 | `text-link` | Underlined link that stands alone |
 | `field` | Text input |
+| `menu-item` | Item in the top menu. `menu-item-raised` marks the part you are looking at |
 
 ## Rules
 

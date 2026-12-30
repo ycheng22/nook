@@ -7,15 +7,14 @@
     <a routerLink="/" class="mr-auto flex items-center gap-2.5 rounded-full pr-2.5">
       <img src="avatar.svg" alt="" width="44" height="44" class="rounded-full" />{{ site.name }}
     </a>
-    <a
-      routerLink="/projects"
-      class="flex min-h-11 items-center rounded-full px-3 hover:text-brand-deep sm:px-4"
+    <a routerLink="/projects" class="menu-item" [class.menu-item-raised]="active() === 'projects'"
       >Projects</a
     >
     <button
       type="button"
-      class="min-h-11 rounded-full border border-line bg-white px-4 shadow-lift hover:text-brand-deep"
-      (click)="showContact(footer, mail)"
+      class="menu-item"
+      [class.menu-item-raised]="active() === 'contact'"
+      (click)="showContact(mail)"
     >
       Contact
     </button>

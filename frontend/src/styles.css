@@ -61,6 +61,14 @@
   @apply bg-ink text-white hover:bg-brand-deep;
 }
 
+/* Item in the top menu. The one you are looking at is raised. */
+@utility menu-item {
+  @apply flex min-h-11 items-center rounded-full border border-transparent px-3 transition-[box-shadow,border-color,background-color] duration-200 hover:text-brand-deep motion-reduce:transition-none sm:px-4;
+}
+@utility menu-item-raised {
+  @apply border-line bg-white shadow-lift;
+}
+
 /* Icon with a number: likes and comments */
 @utility action {
   @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-[15px] font-medium tabular-nums hover:bg-[#f0f1f3];
