@@ -1,14 +1,22 @@
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from markdown_it import MarkdownIt
 from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Session, col, delete, func, or_, select
 
+from app.auth import IsOwner, owner_only
 from app.db import Database
-from app.models import Comment, Like, Project, ProjectImage
-from app.schemas import CommentIn, CommentOut, LikeOut, ProjectDetail, ProjectOut
+from app.models import MAX_PINNED, Comment, Like, Project, ProjectImage
+from app.schemas import (
+    CommentIn,
+    CommentOut,
+    LikeOut,
+    PinOut,
+    ProjectDetail,
+    ProjectOut,
+)
 from app.visitor import KnownVisitor, Visitor
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
@@ -58,7 +66,6 @@ def describe(row) -> dict:
     project, image_hash, likes, my_likes, comment_count = row
     return project.model_dump() | {
         "image": f"/api/projects/{project.slug}/image?v={image_hash}",
-        "pinned": project.pinned_at is not None,
         "likes": likes,
         "liked": my_likes > 0,
         "comment_count": comment_count,
@@ -81,21 +88,23 @@ def list_projects(db: Database, visitor: KnownVisitor) -> list[ProjectOut]:
 
 
 @router.get("/{slug}")
-def get_project(slug: str, db: Database, visitor: KnownVisitor) -> ProjectDetail:
+def get_project(
+    slug: str, db: Database, visitor: KnownVisitor, owner: IsOwner
+) -> ProjectDetail:
     project = find(db, slug)
     row = db.exec(select_projects(visitor).where(Project.id == project.id)).one()
-    comments = db.exec(
+    comments = (
         select(Comment)
-        .where(
-            Comment.project_id == project.id,
-            # A waiting comment is only shown to the visitor who wrote it
-            or_(col(Comment.approved_at).is_not(None), Comment.visitor_id == visitor),
-        )
+        .where(Comment.project_id == project.id)
         .order_by(col(Comment.created_at), col(Comment.id))
     )
+    if not owner:
+        # A waiting comment is only shown to the owner and to the visitor who wrote it
+        approved = col(Comment.approved_at).is_not(None)
+        comments = comments.where(or_(approved, Comment.visitor_id == visitor))
     return describe(row) | {
         "body_html": markdown.render(project.body),
-        "comments": [comment_out(comment) for comment in comments],
+        "comments": [comment_out(comment) for comment in db.exec(comments)],
     }
 
 
@@ -140,11 +149,57 @@ def count_likes(db: Session, project: Project) -> int:
     return db.exec(query).one()
 
 
+@router.put("/{slug}/pin", dependencies=[Depends(owner_only)])
+def pin(slug: str, db: Database) -> PinOut:
+    project = find(db, slug)
+    # Locks the projects, so two pins at the same moment are counted one after the other
+    rows = db.exec(
+        select(Project.id, Project.pinned_at).order_by(Project.id).with_for_update()
+    )
+    pinned = {id: pinned_at for id, pinned_at in rows if pinned_at}
+    if project.id in pinned:
+        return PinOut(pinned_at=pinned[project.id])
+    if len(pinned) >= MAX_PINNED:
+        raise HTTPException(
+            409, f"{MAX_PINNED} projects are already pinned. Unpin one first."
+        )
+    project.pinned_at = now = datetime.now(UTC)
+    db.commit()
+    return PinOut(pinned_at=now)
+
+
+@router.delete("/{slug}/pin", dependencies=[Depends(owner_only)])
+def unpin(slug: str, db: Database) -> PinOut:
+    find(db, slug).pinned_at = None
+    db.commit()
+    return PinOut(pinned_at=None)
+
+
 @router.post("/{slug}/comments", status_code=201)
 def add_comment(
-    slug: str, new: CommentIn, db: Database, visitor: Visitor
+    slug: str, new: CommentIn, db: Database, visitor: Visitor, owner: IsOwner
 ) -> CommentOut:
     project = find(db, slug)
+    if not owner:
+        check_limits(db, visitor)
+
+    now = datetime.now(UTC)
+    comment = Comment(
+        project_id=project.id,
+        visitor_id=visitor,
+        author_name=new.author,
+        body=new.body,
+        created_at=now,
+        # The owner doesn't have to approve their own comment
+        approved_at=now if owner else None,
+    )
+    db.add(comment)
+    db.commit()
+    db.refresh(comment)
+    return comment_out(comment)
+
+
+def check_limits(db: Session, visitor: UUID):
     an_hour_ago = datetime.now(UTC) - timedelta(hours=1)
     recent = select(func.count(col(Comment.id))).where(
         Comment.visitor_id == visitor, Comment.created_at > an_hour_ago
@@ -161,15 +216,3 @@ def add_comment(
         raise HTTPException(
             429, "Too many comments are waiting for approval. Please try again later."
         )
-
-    comment = Comment(
-        project_id=project.id,
-        visitor_id=visitor,
-        author_name=new.author,
-        body=new.body,
-        created_at=datetime.now(UTC),
-    )
-    db.add(comment)
-    db.commit()
-    db.refresh(comment)
-    return comment_out(comment)

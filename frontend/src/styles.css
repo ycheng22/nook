@@ -69,6 +69,16 @@
   @apply border-line bg-white shadow-lift;
 }
 
+/* Small label on a picture, such as Pinned */
+@utility badge {
+  @apply flex items-center gap-1.5 rounded-full text-sm font-medium shadow-lift;
+}
+
+/* Message across the page that needs an answer */
+@utility strip {
+  @apply mb-6 flex min-h-15 flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-brand-pale px-5 py-2 md:-mx-8;
+}
+
 /* Icon with a number: likes and comments */
 @utility action {
   @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-[15px] font-medium tabular-nums hover:bg-[#f0f1f3];

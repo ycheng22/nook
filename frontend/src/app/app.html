@@ -35,14 +35,25 @@
       class="mt-2.5 mb-12 inline-block font-head text-[clamp(1.55rem,5.8vw,4.25rem)] leading-[1.1] font-extrabold tracking-[-0.045em] wrap-anywhere hover:text-brand-deep"
       >{{ site.email }}</a
     >
-    <p class="text-[15px] text-soft">Built with Angular, FastAPI and Postgres</p>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[15px] text-soft">
+      <p>Built with Angular, FastAPI and Postgres</p>
+      @if (owner.user(); as user) {
+        <p class="flex flex-wrap items-center gap-x-4">
+          Signed in as {{ user
+          }}{{ owner.isOwner() ? '' : ', but only the owner can manage this site' }}
+          <button type="button" class="text-link" (click)="owner.signOut()">Sign out</button>
+        </p>
+      } @else {
+        <a href="/api/auth/login" class="text-link">Owner sign in</a>
+      }
+    </div>
   </footer>
 </div>
 
 <p
   role="status"
   class="fixed bottom-6 left-1/2 z-20 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-line bg-white px-4.5 py-3 font-medium shadow-lift"
-  [class.invisible]="!store.notice()"
+  [class.invisible]="!notice.text()"
 >
-  {{ store.notice() }}
+  {{ notice.text() }}
 </p>

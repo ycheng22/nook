@@ -10,7 +10,7 @@ export interface Project {
   icon_color: string;
   icon_background: string;
   image: string;
-  pinned: boolean;
+  pinned_at: string | null;
   likes: number;
   liked: boolean;
   comment_count: number;
@@ -27,4 +27,17 @@ export interface Comment {
 export interface ProjectDetail extends Project {
   body_html: string;
   comments: Comment[];
+}
+
+export type Likes = Pick<Project, 'likes' | 'liked'>;
+export type Pin = Pick<Project, 'pinned_at'>;
+
+export interface WaitingComment {
+  id: number;
+  project: string;
+}
+
+export interface Me {
+  user: string | null;
+  is_owner: boolean;
 }

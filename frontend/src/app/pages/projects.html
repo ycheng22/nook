@@ -5,6 +5,22 @@
   </p>
 </header>
 
+@if (signin() === 'failed' && !owner.user()) {
+  <p class="strip" role="alert">Signing in with GitHub didn't work. Please try again.</p>
+}
+@if (waiting(); as waiting) {
+  <p class="strip">
+    {{ waiting.count === 1 ? '1 comment is' : waiting.count + ' comments are' }} waiting for your
+    approval.
+    <a
+      [routerLink]="['/projects', waiting.project.slug]"
+      fragment="comments"
+      class="text-link font-semibold"
+      >Review {{ waiting.project.title }}</a
+    >
+  </p>
+}
+
 @if (store.list.hasValue()) {
   <section aria-label="Dashboard" class="mb-6 grid gap-4 md:-mx-8 md:grid-cols-[220px_1fr]">
     <dl class="grid grid-cols-3 gap-2.5 md:grid-cols-1 md:gap-4">
@@ -54,13 +70,7 @@
     @for (project of projects(); track project.slug) {
       <article class="panel relative flex flex-col overflow-hidden">
         <img [src]="project.image" alt="" width="960" height="580" class="w-full bg-well" />
-        @if (project.pinned) {
-          <span
-            class="absolute top-3 right-3 flex min-h-8 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-medium shadow-lift"
-          >
-            <app-icon name="pin" class="size-4" />Pinned
-          </span>
-        }
+        <app-pin-button [project]="project" class="absolute top-3 right-3" />
         <div class="flex flex-1 flex-col px-5 pt-5.5 pb-4.5">
           <h3 class="mb-2 text-xl leading-tight font-semibold tracking-[-0.02em]">
             <a [routerLink]="['/projects', project.slug]" class="hover:text-brand-deep">{{

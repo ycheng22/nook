@@ -32,8 +32,9 @@ jobs:
       run:
         working-directory: backend
     env:
-      # A fake address: loading the app needs one, but nothing connects
+      # Made up: loading the app needs both, but nothing connects or signs in
       DATABASE_URL: postgresql://fake:fake@localhost:5432/fake
+      SESSION_SECRET: made-up-for-ci-made-up-for-ci-made-up
     steps:
       - uses: actions/checkout@v6
       - name: Install uv

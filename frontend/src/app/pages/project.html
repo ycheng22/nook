@@ -26,7 +26,13 @@
 
     @if (detail.hasValue()) {
       <section id="comments" class="pt-16">
-        <h2 class="mb-5 text-[28px] leading-tight tracking-[-0.03em]">Comments</h2>
+        <h2
+          #heading
+          tabindex="-1"
+          class="mb-5 text-[28px] leading-tight tracking-[-0.03em] outline-none"
+        >
+          Comments
+        </h2>
         <ul class="mb-7 grid gap-3">
           @for (comment of detail.value().comments; track comment.id) {
             <li
@@ -37,10 +43,20 @@
                 <span class="font-semibold wrap-anywhere">{{ comment.author }}</span>
                 <span class="text-soft"
                   >{{ comment.created_at | date: 'MMMM d'
-                  }}{{ comment.pending ? ', waiting for ' + owner + ' to approve it' : '' }}</span
+                  }}{{ comment.pending ? ', waiting for ' + approver() : '' }}</span
                 >
               </p>
               <p class="wrap-anywhere whitespace-pre-line">{{ comment.body }}</p>
+              @if (owner.isOwner()) {
+                <p class="mt-3 flex gap-2">
+                  @if (comment.pending) {
+                    <button type="button" class="btn btn-dark" (click)="approve(comment)">
+                      Approve
+                    </button>
+                  }
+                  <button type="button" class="btn" (click)="deleteComment(comment)">Delete</button>
+                </p>
+              }
             </li>
           }
         </ul>
@@ -65,8 +81,10 @@
             <p class="text-error" role="alert">{{ problem() }}</p>
           }
           <p class="text-soft" role="status">
-            {{ sent() ? 'Comment sent. ' : '' }}{{ owner }} reads every comment before it appears
-            here.
+            {{ sent() ? 'Comment sent. ' : '' }}
+            @if (!owner.isOwner()) {
+              {{ ownerName }} reads every comment before it appears here.
+            }
           </p>
         </form>
       </section>

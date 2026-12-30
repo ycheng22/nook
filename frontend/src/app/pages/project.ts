@@ -5,9 +5,11 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { form, FormField, FormRoot, maxLength, validate } from '@angular/forms/signals';
 import { Title } from '@angular/platform-browser';
@@ -16,6 +18,7 @@ import { firstValueFrom } from 'rxjs';
 import { CommentLink } from '../comment-link';
 import { LikeButton } from '../like-button';
 import { LoadState } from '../load-state';
+import { Owner } from '../owner';
 import { ProjectStore } from '../project-store';
 import { Comment, ProjectDetail } from '../projects';
 import { site } from '../site';
@@ -42,7 +45,11 @@ const emptyComment = { author: '', body: '' };
 export class ProjectPage {
   private readonly http = inject(HttpClient);
   protected readonly store = inject(ProjectStore);
-  protected readonly owner = site.name.split(' ')[0];
+  protected readonly owner = inject(Owner);
+  protected readonly ownerName = site.name.split(' ')[0];
+  protected readonly approver = computed(() =>
+    this.owner.isOwner() ? 'you' : `${this.ownerName} to approve it`,
+  );
 
   // The last part of the address: /projects/dry-ride gives "dry-ride"
   readonly slug = input.required<string>();
@@ -54,6 +61,8 @@ export class ProjectPage {
   protected readonly detail = httpResource<ProjectDetail>(
     () => `/api/projects/${encodeURIComponent(this.slug())}`,
   );
+
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
   protected readonly sent = signal(false);
   protected readonly problem = signal('');
@@ -95,6 +104,23 @@ export class ProjectPage {
     });
   }
 
+  protected async approve(comment: Comment) {
+    await this.owner.approve(comment);
+    this.showChanges();
+  }
+
+  protected async deleteComment(comment: Comment) {
+    if (!confirm(`Delete the comment by ${comment.author}? This can't be undone.`)) return;
+    await this.owner.deleteComment(comment);
+    this.showChanges();
+  }
+
+  private showChanges() {
+    this.detail.reload();
+    // The button that was pressed is about to go, so the keyboard needs a new place
+    this.heading()?.nativeElement.focus({ preventScroll: true });
+  }
+
   private async send() {
     this.sent.set(false);
     this.problem.set('');
@@ -102,6 +128,7 @@ export class ProjectPage {
       const url = `/api/projects/${this.slug()}/comments`;
       const saved = await firstValueFrom(this.http.post<Comment>(url, this.draft()));
       this.detail.update((d) => d && { ...d, comments: [...d.comments, saved] });
+      if (!saved.pending) this.store.list.reload();
       this.comment().reset(emptyComment);
       this.sent.set(true);
     } catch (error) {

@@ -15,7 +15,7 @@ from sqlmodel import Session, select
 
 from app.content import IMAGE_TYPES, ContentError, find_image, read_projects
 from app.db import engine
-from app.models import Project, ProjectImage
+from app.models import MAX_PINNED, Project, ProjectImage
 
 MAX_BYTES = 300_000
 MAX_WIDTH = 1600
@@ -51,13 +51,16 @@ def main():
     print(f"Database: {engine.url.host}")
     with Session(engine) as db:
         saved = {project.slug: project for project in db.exec(select(Project))}
+        free_pins = MAX_PINNED - sum(p.pinned_at is not None for p in saved.values())
         for file, (content_type, data) in files:
             values = file.model_dump(exclude={"pinned"})
             project = saved.pop(file.slug, None)
             is_new = project is None
             if is_new:
                 # Only for a new project. Later on, pinning happens on the site.
-                pinned_at = datetime.now(UTC) if file.pinned else None
+                pinned = file.pinned and free_pins > 0
+                free_pins -= pinned
+                pinned_at = datetime.now(UTC) if pinned else None
                 project = Project(**values, pinned_at=pinned_at)
                 db.add(project)
                 db.flush()

@@ -17,6 +17,9 @@ def project_id(**options):
     return Field(foreign_key="projects.id", ondelete="CASCADE", **options)
 
 
+MAX_PINNED = 3
+
+
 class Project(SQLModel, table=True):
     __tablename__ = "projects"
 

@@ -33,9 +33,19 @@ class CommentOut(BaseModel):
     pending: bool
 
 
+# Enough to count the waiting comments and to link to them
+class WaitingComment(BaseModel):
+    id: int
+    project: str
+
+
 class LikeOut(BaseModel):
     likes: int
     liked: bool
+
+
+class PinOut(BaseModel):
+    pinned_at: datetime | None
 
 
 class ProjectOut(LikeOut):
@@ -47,10 +57,15 @@ class ProjectOut(LikeOut):
     icon_color: str
     icon_background: str
     image: str
-    pinned: bool
+    pinned_at: datetime | None
     comment_count: int
 
 
 class ProjectDetail(ProjectOut):
     body_html: str
     comments: list[CommentOut]
+
+
+class Me(BaseModel):
+    user: str | None
+    is_owner: bool

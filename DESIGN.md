@@ -14,6 +14,7 @@ The values live in the `@theme` block of `frontend/src/styles.css`.
 | `soft` | `#5c5e63` | Secondary text |
 | `line` | `#e4e5e7` | Borders and the two side lines |
 | `brand` | `#1f6bff` | Bars, liked hearts, focus outline |
+| `brand-pale` | `#d5e4ff` | Unpin button, message strip |
 | `brand-deep` | `#0b4fd6` | Link and button hover |
 | `error` | `#c4320a` | Form errors |
 
@@ -31,6 +32,8 @@ Blue marks what a visitor can act on or has acted on. Don't use it as decoration
 | `panel` | White box with a border and a soft shadow |
 | `btn` | Grey button. Add `btn-dark` for the main action of a form |
 | `action` | Icon with a number, for likes and comments |
+| `badge` | Small label on a picture, such as Pinned |
+| `strip` | Message across the page that needs an answer, such as waiting comments |
 | `text-link` | Underlined link that stands alone |
 | `field` | Text input |
 | `menu-item` | Item in the top menu. `menu-item-raised` marks the part you are looking at |

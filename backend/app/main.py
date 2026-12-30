@@ -1,12 +1,24 @@
 from fastapi import FastAPI, Request
 from sqlmodel import text
+from starlette.middleware.sessions import SessionMiddleware
 
-from app import projects
+from app import auth, comments, projects
 from app.db import Database
 from app.settings import settings
 
 app = FastAPI(title="Nook API")
+# Keeps who is signed in, for a week, in a cookie that can be read but not changed
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=settings.session_secret,
+    session_cookie="nook_session",
+    max_age=7 * 24 * 60 * 60,
+    same_site="lax",
+    https_only=settings.site_url.startswith("https://"),
+)
+app.include_router(auth.router)
 app.include_router(projects.router)
+app.include_router(comments.router)
 
 
 # Answers can depend on who asks, so nothing is cached unless a route says so
