@@ -1,0 +1,84 @@
+<header class="pt-16 pb-9 text-center md:pt-22 md:pb-12">
+  <h1 class="text-[clamp(2.4rem,5.4vw,3.75rem)] leading-[1.08] tracking-[-0.04em]">Projects</h1>
+  <p class="mt-4 text-lg text-soft">
+    Everything I have finished so far, and how each one was made.
+  </p>
+</header>
+
+<section aria-label="Dashboard" class="mb-6 grid gap-4 md:-mx-8 md:grid-cols-[220px_1fr]">
+  <dl class="grid grid-cols-3 gap-2.5 md:grid-cols-1 md:gap-4">
+    @for (stat of stats(); track stat.label) {
+      <div class="panel flex flex-col justify-center px-3.5 py-3 md:px-5">
+        <dt class="flex items-center gap-2 text-sm text-soft md:text-[15px]">
+          <app-icon [name]="stat.icon" class="hidden md:block" />{{ stat.label }}
+        </dt>
+        <dd class="text-3xl leading-tight font-medium tracking-[-0.04em] md:text-[38px]">
+          {{ stat.value }}
+        </dd>
+      </div>
+    }
+  </dl>
+  <div class="panel min-w-0 px-3 pt-5 pb-3">
+    <h2 class="px-3 pb-2.5 font-sans text-[17px] font-semibold">Likes and comments by project</h2>
+    <ul>
+      @for (row of rows(); track row.slug) {
+        <li>
+          <a
+            [routerLink]="['/projects', row.slug]"
+            class="grid min-h-11 grid-cols-[1fr_46px_40px] items-center gap-x-3 gap-y-0.5 rounded-[10px] px-3 py-2 hover:bg-well sm:grid-cols-[128px_1fr_54px_46px] sm:gap-x-3.5 sm:py-0"
+          >
+            <span class="font-medium">{{ row.title }}</span>
+            <span class="order-last col-span-full sm:order-none sm:col-span-1">
+              <span
+                class="block h-2.5 rounded-r bg-brand transition-[width] duration-300 motion-reduce:transition-none"
+                [style.width.%]="row.width"
+              ></span>
+            </span>
+            <span class="flex items-center gap-1.5 tabular-nums">
+              <app-icon name="heart" class="size-4 text-soft" />{{ row.likes }}
+              <span class="sr-only">likes</span>
+            </span>
+            <span class="flex items-center gap-1.5 tabular-nums">
+              <app-icon name="comment" class="size-4 text-soft" />{{ row.commentCount }}
+              <span class="sr-only">comments</span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section aria-label="All projects" class="grid gap-6 sm:grid-cols-2 md:-mx-8 lg:grid-cols-3">
+  @for (project of projects(); track project.slug) {
+    <article class="panel relative flex flex-col overflow-hidden">
+      <img [src]="project.image" alt="" width="960" height="580" class="w-full bg-well" />
+      @if (project.pinned) {
+        <span
+          class="absolute top-3 right-3 flex min-h-8 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-medium shadow-lift"
+        >
+          <app-icon name="pin" class="size-4" />Pinned
+        </span>
+      }
+      <div class="flex flex-1 flex-col px-5 pt-5.5 pb-4.5">
+        <h3 class="mb-2 text-xl leading-tight font-semibold tracking-[-0.02em]">
+          <a [routerLink]="['/projects', project.slug]" class="hover:text-brand-deep">{{
+            project.title
+          }}</a>
+        </h3>
+        <p class="text-soft">{{ project.summary }}</p>
+        <app-tags [tags]="project.tags" class="mt-4 mb-5" />
+        <div class="mt-auto flex items-center gap-0.5">
+          <a
+            [routerLink]="['/projects', project.slug]"
+            [attr.aria-label]="'View ' + project.title"
+            class="btn mr-auto"
+            >View project</a
+          >
+          <app-like-button [project]="project" />
+          <app-comment-link [project]="project" />
+        </div>
+      </div>
+    </article>
+  }
+</section>

@@ -1,8 +1,41 @@
-<main class="mx-auto max-w-xl p-10">
-  <h1 class="text-4xl font-bold">Nook</h1>
-  <p class="mt-4">API: {{ health.value()?.status ?? (health.error() ? 'not reachable' : 'checking') }}
-    ({{ health.value()?.environment ?? 'unknown' }})</p>
-  <p>Signed in as: {{ me.value()?.user ?? 'nobody' }}{{ me.value()?.is_owner ? ' (owner)' : '' }}</p>
-  <a class="mt-4 inline-block underline" href="/api/auth/login">Owner sign in</a>
-  <router-outlet />
-</main>
+<!-- The two thin lines run down both sides of every page -->
+<div class="mx-auto max-w-6xl border-line px-4 pt-5 md:border-x md:px-12 lg:px-16">
+  <nav
+    aria-label="Main"
+    class="sticky top-5 z-10 mx-auto flex max-w-[420px] items-center gap-1 rounded-full border border-line bg-white/95 p-1.5 font-head text-[15px] font-semibold"
+  >
+    <a routerLink="/" class="mr-auto flex items-center gap-2.5 rounded-full pr-2.5">
+      <img src="avatar.svg" alt="" width="44" height="44" class="rounded-full" />{{ site.name }}
+    </a>
+    <a
+      routerLink="/projects"
+      class="flex min-h-11 items-center rounded-full px-3 hover:text-brand-deep sm:px-4"
+      >Projects</a
+    >
+    <button
+      type="button"
+      class="min-h-11 rounded-full border border-line bg-white px-4 shadow-lift hover:text-brand-deep"
+      (click)="showContact(footer, mail)"
+    >
+      Contact
+    </button>
+  </nav>
+
+  <main>
+    <router-outlet />
+  </main>
+
+  <footer
+    #footer
+    class="-mx-4 mt-22 border-t border-line px-4 pt-14 pb-16 md:-mx-12 md:mt-30 md:px-12 md:pt-18 lg:-mx-16 lg:px-16"
+  >
+    <p class="text-soft">{{ site.contact }}</p>
+    <a
+      #mail
+      [href]="'mailto:' + site.email"
+      class="mt-2.5 mb-12 inline-block font-head text-[clamp(1.55rem,5.8vw,4.25rem)] leading-[1.1] font-extrabold tracking-[-0.045em] wrap-anywhere hover:text-brand-deep"
+      >{{ site.email }}</a
+    >
+    <p class="text-[15px] text-soft">Built with Angular, FastAPI and Postgres</p>
+  </footer>
+</div>

@@ -1,17 +1,23 @@
-import { httpResource } from '@angular/common/http';
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ViewportScroller } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { site } from './site';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterLink, RouterOutlet],
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly health = httpResource<{ status: string; environment: string }>(
-    () => '/api/health',
-  );
-  protected readonly me = httpResource<{ user: string | null; is_owner: boolean }>(
-    () => '/api/me',
-  );
+  protected readonly site = site;
+
+  constructor() {
+    // Leaves room for the menu at the top when a link jumps to the comments
+    inject(ViewportScroller).setOffset([0, 40]);
+  }
+
+  protected showContact(footer: HTMLElement, mail: HTMLElement) {
+    footer.scrollIntoView();
+    mail.focus({ preventScroll: true });
+  }
 }
