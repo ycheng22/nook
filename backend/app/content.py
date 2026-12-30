@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 FOLDER = Path(__file__).parents[2] / "content" / "projects"
 IMAGE_TYPES = {
@@ -48,6 +48,9 @@ def read_project(path: Path) -> ProjectFile:
         return ProjectFile(
             slug=path.stem, body=parts[2].strip(), **yaml.safe_load(parts[1])
         )
+    except ValidationError as error:
+        problems = [f"{e['loc'][0]}: {e['msg']}" for e in error.errors()]
+        raise ContentError(f"{path.name}: {'; '.join(problems)}") from error
     except (yaml.YAMLError, TypeError, ValueError) as error:
         raise ContentError(f"{path.name}: {error}") from error
 

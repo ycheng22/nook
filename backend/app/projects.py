@@ -1,98 +1,175 @@
-import hashlib
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response
 from markdown_it import MarkdownIt
+from sqlalchemy.dialects.postgresql import insert
+from sqlmodel import Session, col, delete, func, or_, select
 
-from app.content import IMAGE_TYPES, ProjectFile, find_image, read_projects
+from app.db import Database
+from app.models import Comment, Like, Project, ProjectImage
 from app.schemas import CommentIn, CommentOut, LikeOut, ProjectDetail, ProjectOut
 from app.visitor import KnownVisitor, Visitor
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 markdown = MarkdownIt("commonmark", {"html": False})
 
-# Everything lives in memory for now: restart the server and likes and comments are gone
-projects = {project.slug: project for project in read_projects()}
-images = {slug: find_image(slug) for slug in projects}
-likes: dict[str, set[UUID]] = {slug: set() for slug in projects}
-comments: dict[str, list[tuple[UUID, CommentOut]]] = {slug: [] for slug in projects}
+COMMENTS_PER_HOUR = 3
+MAX_WAITING_COMMENTS = 50
 
 
-def find(slug: str) -> ProjectFile:
-    if slug not in projects:
+def find(db: Session, slug: str) -> Project:
+    # A database can't store \x00, so asking for it would be an error instead of a 404
+    project = None
+    if "\x00" not in slug:
+        project = db.exec(select(Project).where(Project.slug == slug)).first()
+    if not project:
         raise HTTPException(404, "There is no project with this name")
-    return projects[slug]
+    return project
 
 
-def image_hash(slug: str) -> str:
-    return hashlib.sha256(images[slug].read_bytes()).hexdigest()[:16]
+def count(table: type[Like] | type[Comment], *conditions):
+    return (
+        select(func.count())
+        .select_from(table)
+        .where(table.project_id == Project.id, *conditions)
+        .scalar_subquery()
+    )
 
 
-def describe(project: ProjectFile, visitor: UUID | None) -> dict:
-    slug = project.slug
+def select_projects(visitor: UUID | None):
+    """Every project with its numbers, in one trip to the database."""
+    return (
+        select(
+            Project,
+            ProjectImage.hash,
+            count(Like),
+            count(Like, Like.visitor_id == visitor),
+            count(Comment, col(Comment.approved_at).is_not(None)),
+        )
+        .join(ProjectImage)
+        .order_by(
+            col(Project.pinned_at).asc().nulls_last(), col(Project.published_on).desc()
+        )
+    )
+
+
+def describe(row) -> dict:
+    project, image_hash, likes, my_likes, comment_count = row
     return project.model_dump() | {
-        "image": f"/api/projects/{slug}/image?v={image_hash(slug)}",
-        "likes": len(likes[slug]),
-        "liked": visitor in likes[slug],
-        "comment_count": sum(not comment.pending for _, comment in comments[slug]),
+        "image": f"/api/projects/{project.slug}/image?v={image_hash}",
+        "pinned": project.pinned_at is not None,
+        "likes": likes,
+        "liked": my_likes > 0,
+        "comment_count": comment_count,
     }
 
 
+def comment_out(comment: Comment) -> CommentOut:
+    return CommentOut(
+        id=comment.id,
+        author=comment.author_name,
+        body=comment.body,
+        created_at=comment.created_at,
+        pending=comment.approved_at is None,
+    )
+
+
 @router.get("")
-def list_projects(visitor: KnownVisitor) -> list[ProjectOut]:
-    pinned = [p for p in projects.values() if p.pinned]
-    others = [p for p in reversed(projects.values()) if not p.pinned]
-    return [describe(project, visitor) for project in pinned + others]
+def list_projects(db: Database, visitor: KnownVisitor) -> list[ProjectOut]:
+    return [describe(row) for row in db.exec(select_projects(visitor))]
 
 
 @router.get("/{slug}")
-def get_project(slug: str, visitor: KnownVisitor) -> ProjectDetail:
-    project = find(slug)
-    return describe(project, visitor) | {
+def get_project(slug: str, db: Database, visitor: KnownVisitor) -> ProjectDetail:
+    project = find(db, slug)
+    row = db.exec(select_projects(visitor).where(Project.id == project.id)).one()
+    comments = db.exec(
+        select(Comment)
+        .where(
+            Comment.project_id == project.id,
+            # A waiting comment is only shown to the visitor who wrote it
+            or_(col(Comment.approved_at).is_not(None), Comment.visitor_id == visitor),
+        )
+        .order_by(col(Comment.created_at), col(Comment.id))
+    )
+    return describe(row) | {
         "body_html": markdown.render(project.body),
-        # A waiting comment is only shown to the visitor who wrote it
-        "comments": [c for who, c in comments[slug] if not c.pending or who == visitor],
+        "comments": [comment_out(comment) for comment in comments],
     }
 
 
 @router.get("/{slug}/image")
-def get_image(slug: str, v: str = "") -> Response:
-    find(slug)
+def get_image(slug: str, db: Database, v: str = "") -> Response:
+    image = db.get_one(ProjectImage, find(db, slug).id)
     # A new picture gets a new address, so this one can be kept for a year
-    current = v == image_hash(slug)
+    current = v == image.hash
     headers = (
         {"Cache-Control": "public, max-age=31536000, immutable"} if current else {}
     )
-    path = images[slug]
-    return Response(
-        path.read_bytes(), media_type=IMAGE_TYPES[path.suffix], headers=headers
-    )
+    return Response(image.data, media_type=image.content_type, headers=headers)
 
 
 @router.put("/{slug}/like")
-def like(slug: str, visitor: Visitor) -> LikeOut:
-    find(slug)
-    likes[slug].add(visitor)
-    return LikeOut(likes=len(likes[slug]), liked=True)
+def like(slug: str, db: Database, visitor: Visitor) -> LikeOut:
+    project = find(db, slug)
+    # Liking twice is not an error, it still counts once
+    db.exec(
+        insert(Like)
+        .values(project_id=project.id, visitor_id=visitor)
+        .on_conflict_do_nothing()
+    )
+    db.commit()
+    return LikeOut(likes=count_likes(db, project), liked=True)
 
 
 @router.delete("/{slug}/like")
-def unlike(slug: str, visitor: Visitor) -> LikeOut:
-    find(slug)
-    likes[slug].discard(visitor)
-    return LikeOut(likes=len(likes[slug]), liked=False)
+def unlike(slug: str, db: Database, visitor: Visitor) -> LikeOut:
+    project = find(db, slug)
+    db.exec(
+        delete(Like).where(
+            col(Like.project_id) == project.id, col(Like.visitor_id) == visitor
+        )
+    )
+    db.commit()
+    return LikeOut(likes=count_likes(db, project), liked=False)
+
+
+def count_likes(db: Session, project: Project) -> int:
+    query = select(func.count()).select_from(Like).where(Like.project_id == project.id)
+    return db.exec(query).one()
 
 
 @router.post("/{slug}/comments", status_code=201)
-def add_comment(slug: str, new: CommentIn, visitor: Visitor) -> CommentOut:
-    find(slug)
-    comment = CommentOut(
-        id=sum(len(c) for c in comments.values()) + 1,
-        author=new.author,
+def add_comment(
+    slug: str, new: CommentIn, db: Database, visitor: Visitor
+) -> CommentOut:
+    project = find(db, slug)
+    an_hour_ago = datetime.now(UTC) - timedelta(hours=1)
+    recent = select(func.count(col(Comment.id))).where(
+        Comment.visitor_id == visitor, Comment.created_at > an_hour_ago
+    )
+    if db.exec(recent).one() >= COMMENTS_PER_HOUR:
+        raise HTTPException(
+            429,
+            f"You can send {COMMENTS_PER_HOUR} comments an hour. Please try again later.",
+        )
+    waiting = select(func.count(col(Comment.id))).where(
+        col(Comment.approved_at).is_(None)
+    )
+    if db.exec(waiting).one() >= MAX_WAITING_COMMENTS:
+        raise HTTPException(
+            429, "Too many comments are waiting for approval. Please try again later."
+        )
+
+    comment = Comment(
+        project_id=project.id,
+        visitor_id=visitor,
+        author_name=new.author,
         body=new.body,
         created_at=datetime.now(UTC),
-        pending=True,
     )
-    comments[slug].append((visitor, comment))
-    return comment
+    db.add(comment)
+    db.commit()
+    db.refresh(comment)
+    return comment_out(comment)

@@ -1,6 +1,8 @@
 from fastapi import FastAPI, Request
+from sqlmodel import text
 
 from app import projects
+from app.db import Database
 from app.settings import settings
 
 app = FastAPI(title="Nook API")
@@ -16,5 +18,6 @@ async def no_store_by_default(request: Request, call_next):
 
 
 @app.get("/api/health")
-def health():
+def health(db: Database):
+    db.exec(text("select 1"))
     return {"status": "ok", "environment": settings.vercel_env}

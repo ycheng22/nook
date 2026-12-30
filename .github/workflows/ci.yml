@@ -31,6 +31,9 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      # A fake address: loading the app needs one, but nothing connects
+      DATABASE_URL: postgresql://fake:fake@localhost:5432/fake
     steps:
       - uses: actions/checkout@v6
       - name: Install uv
