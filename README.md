@@ -56,7 +56,7 @@ Ask answers visitors' questions with OpenAI, using only the text of your project
 2. Create a key in that project and put it in `backend/.env` as `OPENAI_API_KEY`. Restart the API.
 3. For the live site, add the same key to the `nook-api` project on Vercel and deploy again.
 
-The site takes 50 questions a day from everyone together. With GPT-6 Luna that is about $0.60 a month. The questions are sent to OpenAI, but Nook doesn't keep them.
+The site takes 50 questions a day from everyone together. With GPT-6 Luna and the six sample projects that is about $0.15 a month, and more as you add projects. The questions are sent to OpenAI, but Nook doesn't keep them.
 
 ## Change the tables
 
