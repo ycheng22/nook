@@ -10,6 +10,10 @@
       }
     </ul>
     <p class="max-w-[66ch] text-lg leading-[1.65] whitespace-pre-line">{{ project.body }}</p>
+
+    <div class="mt-8 border-y border-line py-2">
+      <app-like-button [project]="project" />
+    </div>
   </article>
 } @else {
   <app-not-found />

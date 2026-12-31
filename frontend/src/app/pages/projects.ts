@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ProjectCard } from '../project-card';
-import { projects } from '../projects';
+import { ProjectStore } from '../project-store';
 
 @Component({
   selector: 'app-projects',
@@ -8,5 +8,5 @@ import { projects } from '../projects';
   templateUrl: './projects.html',
 })
 export class ProjectsPage {
-  protected readonly projects = projects;
+  protected readonly store = inject(ProjectStore);
 }

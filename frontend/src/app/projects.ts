@@ -11,6 +11,8 @@ export interface Project {
   iconColor: string;
   iconBackground: string;
   pinned: boolean;
+  likes: number;
+  liked: boolean;
 }
 
 // Copied from content/projects, newest first. The API will read those files later.
@@ -30,6 +32,8 @@ The first version told me to leave at 3 am, because that was the driest hour of 
     iconColor: '#fff',
     iconBackground: '#101114',
     pinned: true,
+    likes: 0,
+    liked: false,
   },
   {
     slug: 'book-cards',
@@ -44,6 +48,8 @@ The first version had nine fields for each book. I filled them in twice. This on
     iconColor: '#000',
     iconBackground: '#fff',
     pinned: true,
+    likes: 0,
+    liked: false,
   },
   {
     slug: 'order-tally',
@@ -60,6 +66,8 @@ My colleagues asked for a bigger button before they asked for anything else. The
     iconColor: '#fff',
     iconBackground: '#1f6bff',
     pinned: true,
+    likes: 0,
+    liked: false,
   },
   {
     slug: 'weekend-menu',
@@ -74,6 +82,8 @@ The shopping list groups things by where they are in my supermarket. That took l
     iconColor: '#000',
     iconBackground: '#ff5a1f',
     pinned: false,
+    likes: 0,
+    liked: false,
   },
   {
     slug: 'split-fair',
@@ -88,6 +98,8 @@ You type the dishes, tap who shared each one, and it shows what everyone owes. N
     iconColor: '#000',
     iconBackground: '#cfe0ff',
     pinned: false,
+    likes: 0,
+    liked: false,
   },
   {
     slug: 'plant-days',
@@ -102,5 +114,7 @@ Each plant has a number of days. A small script runs every morning and sends an 
     iconColor: '#0e4f2a',
     iconBackground: '#d6f0df',
     pinned: false,
+    likes: 0,
+    liked: false,
   },
 ];

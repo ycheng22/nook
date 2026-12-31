@@ -1,0 +1,11 @@
+<button
+  type="button"
+  class="action"
+  [class.text-brand-deep]="project().liked"
+  [attr.aria-pressed]="project().liked"
+  [attr.aria-label]="'Like ' + project().title + ', ' + project().likes + ' likes'"
+  (click)="store.toggleLike(project().slug)"
+>
+  <app-icon name="heart" [filled]="project().liked" />
+  {{ project().likes }}
+</button>

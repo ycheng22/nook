@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../icon';
 import { ProjectCard } from '../project-card';
-import { projects } from '../projects';
+import { ProjectStore } from '../project-store';
 import { site } from '../site';
 
 @Component({
@@ -12,6 +12,6 @@ import { site } from '../site';
 })
 export class HomePage {
   protected readonly site = site;
-  protected readonly projects = projects;
-  protected readonly pinned = projects.filter((project) => project.pinned);
+  protected readonly projects = inject(ProjectStore).projects;
+  protected readonly pinned = computed(() => this.projects().filter((project) => project.pinned));
 }

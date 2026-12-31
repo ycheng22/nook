@@ -7,6 +7,6 @@
       }}</a>
     </h3>
     <p class="mt-2 mb-3 text-soft">{{ project().summary }}</p>
-    <button type="button" class="action mt-auto -ml-2"><app-icon name="heart" />0</button>
+    <app-like-button [project]="project()" class="mt-auto -ml-2" />
   </div>
 </article>

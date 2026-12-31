@@ -3,10 +3,14 @@
   <p class="mt-4 text-lg text-soft">
     Everything I have finished so far, and how each one was made.
   </p>
+  <p class="mt-6 font-medium">
+    {{ store.projects().length }} projects, {{ store.totalLikes() }}
+    {{ store.totalLikes() === 1 ? 'like' : 'likes' }}
+  </p>
 </header>
 
 <div class="grid grid-cols-3 gap-6">
-  @for (project of projects; track project.slug) {
+  @for (project of store.projects(); track project.slug) {
     <app-project-card [project]="project" />
   }
 </div>

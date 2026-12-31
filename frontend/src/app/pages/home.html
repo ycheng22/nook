@@ -2,7 +2,7 @@
   <h1 class="text-8xl leading-[1.06] font-extrabold tracking-[-0.045em]">{{ site.headline }}</h1>
   <div class="mt-14 flex items-center gap-9">
     <div class="flex shrink-0 pl-3">
-      @for (project of projects; track project.slug) {
+      @for (project of projects(); track project.slug) {
         <a
           [routerLink]="['/projects', project.slug]"
           [attr.aria-label]="project.title"
@@ -22,10 +22,10 @@
 <section>
   <div class="mb-7 flex items-end justify-between">
     <h2 class="text-4xl tracking-[-0.03em]">Pinned projects</h2>
-    <a routerLink="/projects" class="text-link">See all {{ projects.length }} projects</a>
+    <a routerLink="/projects" class="text-link">See all {{ projects().length }} projects</a>
   </div>
   <div class="grid grid-cols-3 gap-6">
-    @for (project of pinned; track project.slug) {
+    @for (project of pinned(); track project.slug) {
       <app-project-card [project]="project" />
     }
   </div>
