@@ -1,15 +1,21 @@
-<main class="mx-auto max-w-6xl px-16 py-24">
-  <h1 class="text-8xl leading-[1.06] font-extrabold tracking-[-0.045em]">{{ headline }}</h1>
-  <p class="mt-14 max-w-[34em] font-head text-xl leading-normal font-medium">{{ intro }}</p>
+<div class="mx-auto max-w-6xl border-x border-line px-16 pt-5">
+  <nav
+    aria-label="Main"
+    class="sticky top-5 z-10 mx-auto flex w-[420px] items-center rounded-full border border-line bg-white p-1.5 font-head text-[15px] font-semibold"
+  >
+    <a routerLink="/" class="mr-auto flex items-center gap-2.5 rounded-full pr-2.5">
+      <img src="avatar.svg" alt="" width="44" height="44" class="rounded-full" />{{ site.name }}
+    </a>
+    <a routerLink="/projects" class="menu-item">Projects</a>
+    <a [href]="'mailto:' + site.email" class="menu-item">Contact</a>
+  </nav>
 
-  <article class="panel mt-24 w-96 overflow-hidden">
-    <img src="covers/dry-ride.png" alt="" class="w-full bg-well" />
-    <div class="p-5">
-      <h2 class="text-xl">Dry Ride</h2>
-      <p class="mt-2 text-soft">
-        Tells me each morning when I can cycle to work without getting wet.
-      </p>
-      <button type="button" class="action mt-3">♡ 0</button>
-    </div>
-  </article>
-</main>
+  <main>
+    <router-outlet />
+  </main>
+
+  <footer class="mt-30 border-t border-line py-14 text-soft">
+    <p>Want to talk about small tools or bread?</p>
+    <a [href]="'mailto:' + site.email" class="text-link text-ink">{{ site.email }}</a>
+  </footer>
+</div>

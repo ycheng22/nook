@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { site } from './site';
 
 @Component({
   selector: 'app-root',
+  imports: [RouterLink, RouterOutlet],
   templateUrl: './app.html',
-  styleUrl: './app.css',
 })
 export class App {
-  protected readonly headline = 'I make small tools for long working days';
-  protected readonly intro =
-    'I run the order desk at a bakery. In the evenings I describe the tools I wish we had, and AI helps me write them.';
+  protected readonly site = site;
 }
