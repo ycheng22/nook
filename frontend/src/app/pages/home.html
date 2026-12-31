@@ -37,6 +37,10 @@
   }
 </section>
 
+@if (canAsk()) {
+  <app-ask-card class="mt-20 block sm:mt-30" />
+}
+
 <section class="pt-20 sm:pt-30">
   <h2 class="sr-only">About me</h2>
   <p class="max-w-3xl font-head text-xl sm:text-2xl leading-normal font-semibold">

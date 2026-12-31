@@ -26,3 +26,8 @@ export interface ProjectDetail extends Project {
 }
 
 export type Likes = Pick<Project, 'likes' | 'liked'>;
+
+export interface Answer {
+  answer: string;
+  project: string | null;
+}

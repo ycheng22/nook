@@ -38,3 +38,17 @@ class ProjectOut(Likes):
 class ProjectDetail(ProjectOut):
     body: str
     comments: list[Comment]
+
+
+class AskStatus(BaseModel):
+    available: bool
+
+
+class Question(BaseModel):
+    question: Text(200)
+
+
+# The project is the slug of the one the answer comes from, or empty without an answer
+class Answer(BaseModel):
+    answer: str
+    project: str | None
