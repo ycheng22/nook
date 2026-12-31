@@ -23,14 +23,10 @@ router = APIRouter(prefix="/api/projects", tags=["projects"])
 markdown = MarkdownIt("commonmark", {"html": False})
 
 COMMENTS_PER_HOUR = 3
-MAX_WAITING_COMMENTS = 50
 
 
 def find(db: Session, slug: str) -> Project:
-    # A database can't store \x00, so asking for it would be an error instead of a 404
-    project = None
-    if "\x00" not in slug:
-        project = db.exec(select(Project).where(Project.slug == slug)).first()
+    project = db.exec(select(Project).where(Project.slug == slug)).first()
     if not project:
         raise HTTPException(404, "There is no project with this name")
     return project
@@ -152,20 +148,17 @@ def count_likes(db: Session, project: Project) -> int:
 @router.put("/{slug}/pin", dependencies=[Depends(owner_only)])
 def pin(slug: str, db: Database) -> PinOut:
     project = find(db, slug)
-    # Locks the projects, so two pins at the same moment are counted one after the other
-    rows = db.exec(
-        select(Project.id, Project.pinned_at).order_by(Project.id).with_for_update()
-    )
-    pinned = {id: pinned_at for id, pinned_at in rows if pinned_at}
-    if project.id in pinned:
-        return PinOut(pinned_at=pinned[project.id])
-    if len(pinned) >= MAX_PINNED:
-        raise HTTPException(
-            409, f"{MAX_PINNED} projects are already pinned. Unpin one first."
+    if not project.pinned_at:
+        pinned = select(func.count(col(Project.id))).where(
+            col(Project.pinned_at).is_not(None)
         )
-    project.pinned_at = now = datetime.now(UTC)
-    db.commit()
-    return PinOut(pinned_at=now)
+        if db.exec(pinned).one() >= MAX_PINNED:
+            raise HTTPException(
+                409, f"{MAX_PINNED} projects are already pinned. Unpin one first."
+            )
+        project.pinned_at = datetime.now(UTC)
+        db.commit()
+    return PinOut(pinned_at=project.pinned_at)
 
 
 @router.delete("/{slug}/pin", dependencies=[Depends(owner_only)])
@@ -181,7 +174,7 @@ def add_comment(
 ) -> CommentOut:
     project = find(db, slug)
     if not owner:
-        check_limits(db, visitor)
+        check_limit(db, visitor)
 
     now = datetime.now(UTC)
     comment = Comment(
@@ -199,7 +192,7 @@ def add_comment(
     return comment_out(comment)
 
 
-def check_limits(db: Session, visitor: UUID):
+def check_limit(db: Session, visitor: UUID):
     an_hour_ago = datetime.now(UTC) - timedelta(hours=1)
     recent = select(func.count(col(Comment.id))).where(
         Comment.visitor_id == visitor, Comment.created_at > an_hour_ago
@@ -208,11 +201,4 @@ def check_limits(db: Session, visitor: UUID):
         raise HTTPException(
             429,
             f"You can send {COMMENTS_PER_HOUR} comments an hour. Please try again later.",
-        )
-    waiting = select(func.count(col(Comment.id))).where(
-        col(Comment.approved_at).is_(None)
-    )
-    if db.exec(waiting).one() >= MAX_WAITING_COMMENTS:
-        raise HTTPException(
-            429, "Too many comments are waiting for approval. Please try again later."
         )

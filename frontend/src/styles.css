@@ -88,6 +88,11 @@
   @apply inline-flex min-h-11 items-center font-medium underline decoration-[#b9bcc2] underline-offset-5 hover:decoration-current;
 }
 
+/* Where an answer comes from, at the end of its last line */
+@utility answer-link {
+  @apply font-medium text-brand-deep underline underline-offset-3;
+}
+
 /* Text written in Markdown, on a project page */
 @utility article {
   @apply max-w-[66ch] text-lg leading-[1.65];

@@ -3,20 +3,13 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, StringConstraints
-
-
-def no_null_character(text: str) -> str:
-    if "\x00" in text:
-        raise ValueError("This text contains a character that can't be saved")
-    return text
+from pydantic import BaseModel, StringConstraints
 
 
 def Text(max_length: int):
     return Annotated[
         str,
         StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length),
-        AfterValidator(no_null_character),
     ]
 
 
@@ -69,3 +62,17 @@ class ProjectDetail(ProjectOut):
 class Me(BaseModel):
     user: str | None
     is_owner: bool
+
+
+class AskStatus(BaseModel):
+    available: bool
+
+
+class Question(BaseModel):
+    question: Text(200)
+
+
+# The project is the slug of the one the answer comes from, or empty without an answer
+class Answer(BaseModel):
+    answer: str
+    project: str | None

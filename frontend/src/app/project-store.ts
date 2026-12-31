@@ -20,16 +20,13 @@ export class ProjectStore {
       .sort((a, b) => Date.parse(a.pinned_at!) - Date.parse(b.pinned_at!)),
   );
 
-  async toggleLike(project: Project) {
-    const { slug, title, likes, liked } = project;
-    // Change the number right away, then let the server confirm it
-    this.change(slug, { liked: !liked, likes: likes + (liked ? -1 : 1) });
+  async toggleLike({ slug, title, liked }: Project) {
+    const url = `/api/projects/${slug}/like`;
+    const request = liked ? this.http.delete<Likes>(url) : this.http.put<Likes>(url, null);
     try {
-      const url = `/api/projects/${slug}/like`;
-      const request = liked ? this.http.delete<Likes>(url) : this.http.put<Likes>(url, null);
+      // The API answers with the new number
       this.change(slug, await firstValueFrom(request));
     } catch {
-      this.change(slug, { liked, likes });
       this.notice.show(`Your like for ${title} wasn't saved. Please try again.`);
     }
   }

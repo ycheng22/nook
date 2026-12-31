@@ -41,3 +41,8 @@ export interface Me {
   user: string | null;
   is_owner: boolean;
 }
+
+export interface Answer {
+  answer: string;
+  project: string | null;
+}

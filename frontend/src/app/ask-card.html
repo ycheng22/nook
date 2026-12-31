@@ -1,0 +1,62 @@
+<div
+  class="flex min-h-[330px] flex-1 flex-col items-center justify-between gap-3 rounded-[14px] bg-well px-4.5 py-5.5 md:min-h-0"
+>
+  <div class="grid w-full flex-1" aria-live="polite">
+    @if (question()) {
+      <div class="rounded-[14px] bg-white px-4 py-3.5 text-[15px] shadow-lift">
+        <p class="font-semibold wrap-anywhere">{{ question() }}</p>
+        @if (answer(); as answer) {
+          <p class="mt-1 wrap-anywhere">
+            {{ answer.answer }}
+            @if (source(); as project) {
+              <a [routerLink]="['/projects', project.slug]" class="answer-link"
+                >From {{ project.title }}</a
+              >
+            } @else {
+              <a [href]="'mailto:' + site.email" class="answer-link">Email {{ ownerName }}</a>
+            }
+          </p>
+        } @else if (problem()) {
+          <p class="mt-1 text-error">{{ problem() }}</p>
+        } @else {
+          <p class="mt-1 text-soft">Reading the projects</p>
+        }
+      </div>
+    } @else {
+      <svg
+        viewBox="0 0 48 48"
+        aria-hidden="true"
+        class="size-21 place-self-center rounded-full bg-white fill-brand p-4.5 shadow-lift"
+      >
+        <path
+          d="M21 6c1.5 10 5 14 15 16-10 2-13.5 6-15 16-1.5-10-5-14-15-16 10-2 13.5-6 15-16zM38 31c.6 4 2 5.5 6 6.3-4 .8-5.4 2.3-6 6.3-.6-4-2-5.5-6-6.3 4-.8 5.4-2.3 6-6.3z"
+        />
+      </svg>
+    }
+  </div>
+  <div class="flex flex-wrap justify-center gap-2">
+    @for (example of site.questions; track example) {
+      <button
+        type="button"
+        class="min-h-11 rounded-[22px] bg-white px-4 py-1.5 text-[15px] shadow-lift hover:bg-brand-pale"
+        (click)="ask(example)"
+      >
+        {{ example }}
+      </button>
+    }
+  </div>
+</div>
+<div class="px-2.5 pt-5.5 pb-3">
+  <h3 class="mb-3 text-2xl leading-tight font-medium tracking-[-0.03em]">Ask about my work</h3>
+  <form class="flex gap-2" (submit)="$event.preventDefault(); ask(box.value); box.value = ''">
+    <input
+      #box
+      class="field"
+      aria-label="Your question"
+      placeholder="Type a question"
+      autocomplete="off"
+      maxlength="200"
+    />
+    <button class="btn btn-dark">Ask</button>
+  </form>
+</div>

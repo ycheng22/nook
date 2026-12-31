@@ -33,9 +33,9 @@ Open http://localhost:4200. The API describes itself at http://localhost:8000/do
 
 ## Make it yours
 
-- `frontend/src/app/site.ts`: your name, headline, introduction and email
+- `frontend/src/app/site.ts`: your name, headline, introduction, email and the example questions for Ask
 - `frontend/public/avatar.svg`: your picture
-- `content/projects/`: one `.md` file and one picture with the same name for each project. Run `uv run python import_content.py` in `backend` after a change
+- `content/projects/`: one `.md` file and one picture with the same name for each project. A picture can be 300 KB at most. Run `uv run python import_content.py` in `backend` after a change
 
 ## Sign in as the owner
 
@@ -47,6 +47,16 @@ The owner pins projects and approves comments on the normal pages. To make that 
 4. Restart the API, then press "Owner sign in" at the bottom of any page.
 
 The live site has its own address, so it needs the same settings in the `nook-api` project on Vercel, with that address in `SITE_URL`, and the same address with `/api/auth/callback` among the callbacks of the GitHub app.
+
+## Turn on Ask
+
+Ask answers visitors' questions with OpenAI, using only the text of your projects. Without a key the site works and leaves the card out.
+
+1. On the [OpenAI platform](https://platform.openai.com), create a project for this site and set a monthly spend limit for it, such as $1. Choose the limit that blocks requests, not only the email alert.
+2. Create a key in that project and put it in `backend/.env` as `OPENAI_API_KEY`. Restart the API.
+3. For the live site, add the same key to the `nook-api` project on Vercel and deploy again.
+
+The site takes 50 questions a day from everyone together. With GPT-6 Luna that is about $0.60 a month. The questions are sent to OpenAI, but Nook doesn't keep them.
 
 ## Change the tables
 

@@ -67,3 +67,11 @@ class Comment(SQLModel, table=True):
     created_at: datetime = created_at()
     # Empty means the owner has not approved it yet
     approved_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+
+
+# One row for each question, to count them. What people ask is not kept.
+class AskLog(SQLModel, table=True):
+    __tablename__ = "ask_log"
+
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: datetime = created_at()

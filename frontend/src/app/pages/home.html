@@ -33,7 +33,8 @@
     <a routerLink="/projects" class="text-link">See all projects</a>
   </div>
   @if (store.list.hasValue()) {
-    <div class="grid gap-6 md:-mx-6 md:grid-cols-2 lg:grid-cols-3">
+    <!-- Two rows of two with Ask as the fourth card, or one row of three without it -->
+    <div class="grid gap-6 md:-mx-6 md:grid-cols-2" [class]="canAsk() ? '' : 'lg:grid-cols-3'">
       @for (project of store.pinned(); track project.slug) {
         <a
           [routerLink]="['/projects', project.slug]"
@@ -55,6 +56,9 @@
             <p class="text-soft">{{ project.summary }}</p>
           </div>
         </a>
+      }
+      @if (canAsk()) {
+        <app-ask-card />
       }
     </div>
   } @else {

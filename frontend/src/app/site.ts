@@ -13,6 +13,12 @@ export const site = {
     { label: 'Reading', text: 'The Left Hand of Darkness' },
     { label: 'Learning', text: 'How databases keep things in order' },
   ],
+  // Examples on the Ask card. Pick ones your projects answer.
+  questions: [
+    'How does Dry Ride pick a time?',
+    'Why is Book Cards so simple?',
+    'Which project uses AI?',
+  ],
   contact: 'Want to talk about small tools or bread?',
   email: 'hello@example.com',
 };

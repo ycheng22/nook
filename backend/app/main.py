@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from sqlmodel import text
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import auth, comments, projects
+from app import ask, auth, comments, projects
 from app.db import Database
 from app.settings import settings
 
@@ -19,6 +19,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(comments.router)
+app.include_router(ask.router)
 
 
 # Answers can depend on who asks, so nothing is cached unless a route says so

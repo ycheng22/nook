@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     github_client_id: str = ""
     github_client_secret: str = ""
     owner_github_id: str = ""
+    # Without a key the homepage leaves out Ask
+    openai_api_key: str = ""
+    ai_model: str = "gpt-6-luna"
     # Vercel sets this one itself
     vercel_env: str = "local"
 
