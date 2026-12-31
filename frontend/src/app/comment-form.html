@@ -1,0 +1,18 @@
+<form class="panel grid gap-3.5 p-6" [formRoot]="comment">
+  <label class="grid gap-1.5 font-medium">
+    Your name
+    <input class="field" autocomplete="name" [formField]="comment.author" />
+    @if (comment.author().touched() && comment.author().invalid()) {
+      <span class="text-[15px] text-error">{{ comment.author().errors()[0].message }}</span>
+    }
+  </label>
+  <label class="grid gap-1.5 font-medium">
+    Your comment
+    <textarea class="field min-h-26 resize-y" [formField]="comment.body"></textarea>
+    @if (comment.body().touched() && comment.body().invalid()) {
+      <span class="text-[15px] text-error">{{ comment.body().errors()[0].message }}</span>
+    }
+  </label>
+  <button class="btn btn-dark justify-self-start">Send comment</button>
+  <p class="text-soft">Comments are not saved yet. Yours disappears when you refresh.</p>
+</form>

@@ -14,6 +14,21 @@
     <div class="mt-8 border-y border-line py-2">
       <app-like-button [project]="project" />
     </div>
+
+    <section class="pt-16">
+      <h2 class="mb-5 text-3xl tracking-[-0.03em]">Comments</h2>
+      <ul class="mb-7 grid gap-3">
+        @for (comment of project.comments; track comment) {
+          <li class="panel px-5 py-4 wrap-anywhere">
+            <p class="font-semibold">{{ comment.author }}</p>
+            <p class="whitespace-pre-line">{{ comment.body }}</p>
+          </li>
+        } @empty {
+          <li class="text-soft">No comments yet.</li>
+        }
+      </ul>
+      <app-comment-form [slug]="project.slug" />
+    </section>
   </article>
 } @else {
   <app-not-found />

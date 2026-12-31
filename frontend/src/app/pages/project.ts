@@ -1,12 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CommentForm } from '../comment-form';
 import { LikeButton } from '../like-button';
 import { ProjectStore } from '../project-store';
 import { NotFoundPage } from './not-found';
 
 @Component({
   selector: 'app-project',
-  imports: [LikeButton, NotFoundPage, RouterLink],
+  imports: [CommentForm, LikeButton, NotFoundPage, RouterLink],
   templateUrl: './project.html',
 })
 export class ProjectPage {

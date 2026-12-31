@@ -1,5 +1,10 @@
 import { IconName } from './icon';
 
+export interface Comment {
+  author: string;
+  body: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -13,6 +18,7 @@ export interface Project {
   pinned: boolean;
   likes: number;
   liked: boolean;
+  comments: Comment[];
 }
 
 // Copied from content/projects, newest first. The API will read those files later.
@@ -34,6 +40,7 @@ The first version told me to leave at 3 am, because that was the driest hour of 
     pinned: true,
     likes: 0,
     liked: false,
+    comments: [],
   },
   {
     slug: 'book-cards',
@@ -50,6 +57,7 @@ The first version had nine fields for each book. I filled them in twice. This on
     pinned: true,
     likes: 0,
     liked: false,
+    comments: [],
   },
   {
     slug: 'order-tally',
@@ -68,6 +76,7 @@ My colleagues asked for a bigger button before they asked for anything else. The
     pinned: true,
     likes: 0,
     liked: false,
+    comments: [],
   },
   {
     slug: 'weekend-menu',
@@ -84,6 +93,7 @@ The shopping list groups things by where they are in my supermarket. That took l
     pinned: false,
     likes: 0,
     liked: false,
+    comments: [],
   },
   {
     slug: 'split-fair',
@@ -100,6 +110,7 @@ You type the dishes, tap who shared each one, and it shows what everyone owes. N
     pinned: false,
     likes: 0,
     liked: false,
+    comments: [],
   },
   {
     slug: 'plant-days',
@@ -116,5 +127,6 @@ Each plant has a number of days. A small script runs every morning and sends an 
     pinned: false,
     likes: 0,
     liked: false,
+    comments: [],
   },
 ];
