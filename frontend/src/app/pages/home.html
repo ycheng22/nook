@@ -4,13 +4,13 @@
   </h1>
   <div class="mt-10 flex flex-col gap-6 lg:mt-14 lg:flex-row lg:items-center lg:gap-9">
     <div class="flex shrink-0 pl-3">
-      @for (project of projects(); track project.slug) {
+      @for (project of store.projects(); track project.slug) {
         <a
           [routerLink]="['/projects', project.slug]"
           [attr.aria-label]="project.title"
           [title]="project.title"
-          [style.background]="project.iconBackground"
-          [style.color]="project.iconColor"
+          [style.background]="project.icon_background"
+          [style.color]="project.icon_color"
           class="-ml-3 grid size-16 place-items-center rounded-full border-4 border-line"
         >
           <app-icon [name]="project.icon" class="size-6" />
@@ -24,15 +24,17 @@
 <section>
   <div class="mb-7 flex items-end justify-between gap-4">
     <h2 class="text-2xl sm:text-4xl tracking-[-0.03em]">Pinned projects</h2>
-    <a routerLink="/projects" class="text-link shrink-0"
-      >See all {{ projects().length }} projects</a
-    >
+    <a routerLink="/projects" class="text-link shrink-0">See all projects</a>
   </div>
-  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    @for (project of pinned(); track project.slug) {
-      <app-project-card [project]="project" />
-    }
-  </div>
+  @if (store.list.hasValue()) {
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      @for (project of pinned(); track project.slug) {
+        <app-project-card [project]="project" />
+      }
+    </div>
+  } @else {
+    <app-load-state [resource]="store.list" />
+  }
 </section>
 
 <section class="pt-20 sm:pt-30">

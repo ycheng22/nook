@@ -1,24 +1,28 @@
-import { computed, Service, signal } from '@angular/core';
-import { Comment, projects } from './projects';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { computed, inject, Service, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { Likes, Project } from './projects';
 
 // The one place that holds the projects. Every page reads from here,
 // so a new like shows up on the card, the project page and the total at once.
 @Service()
 export class ProjectStore {
-  readonly projects = signal(projects);
+  private readonly http = inject(HttpClient);
+
+  readonly list = httpResource<Project[]>(() => '/api/projects');
+  readonly projects = computed(() => (this.list.hasValue() ? this.list.value() : []));
   readonly totalLikes = computed(() => this.projects().reduce((sum, p) => sum + p.likes, 0));
+  readonly problem = signal('');
 
-  toggleLike(slug: string) {
-    this.projects.update((all) =>
-      all.map((p) =>
-        p.slug === slug ? { ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) } : p,
-      ),
-    );
-  }
-
-  addComment(slug: string, comment: Comment) {
-    this.projects.update((all) =>
-      all.map((p) => (p.slug === slug ? { ...p, comments: [...p.comments, comment] } : p)),
-    );
+  async toggleLike({ slug, title, liked }: Project) {
+    const url = `/api/projects/${slug}/like`;
+    const request = liked ? this.http.delete<Likes>(url) : this.http.put<Likes>(url, null);
+    this.problem.set('');
+    try {
+      const saved = await firstValueFrom(request);
+      this.list.update((all) => all?.map((p) => (p.slug === slug ? { ...p, ...saved } : p)));
+    } catch {
+      this.problem.set(`Your like for ${title} wasn't saved. Please try again.`);
+    }
   }
 }

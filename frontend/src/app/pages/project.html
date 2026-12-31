@@ -9,27 +9,37 @@
         <li class="rounded-full bg-[#f0f1f3] px-3 py-0.5 text-sm">{{ tag }}</li>
       }
     </ul>
-    <p class="max-w-[66ch] text-lg leading-[1.65] whitespace-pre-line">{{ project.body }}</p>
+    @if (detail.hasValue()) {
+      <p class="max-w-[66ch] text-lg leading-[1.65] whitespace-pre-line">
+        {{ detail.value().body }}
+      </p>
+    } @else {
+      <app-load-state [resource]="detail" />
+    }
 
     <div class="mt-8 border-y border-line py-2">
       <app-like-button [project]="project" />
     </div>
 
-    <section class="pt-16">
-      <h2 class="mb-5 text-3xl tracking-[-0.03em]">Comments</h2>
-      <ul class="mb-7 grid gap-3">
-        @for (comment of project.comments; track comment) {
-          <li class="panel px-5 py-4 wrap-anywhere">
-            <p class="font-semibold">{{ comment.author }}</p>
-            <p class="whitespace-pre-line">{{ comment.body }}</p>
-          </li>
-        } @empty {
-          <li class="text-soft">No comments yet.</li>
-        }
-      </ul>
-      <app-comment-form [slug]="project.slug" />
-    </section>
+    @if (detail.hasValue()) {
+      <section class="pt-16">
+        <h2 class="mb-5 text-3xl tracking-[-0.03em]">Comments</h2>
+        <ul class="mb-7 grid gap-3">
+          @for (comment of detail.value().comments; track comment) {
+            <li class="panel px-5 py-4 wrap-anywhere">
+              <p class="font-semibold">{{ comment.author }}</p>
+              <p class="whitespace-pre-line">{{ comment.body }}</p>
+            </li>
+          } @empty {
+            <li class="text-soft">No comments yet.</li>
+          }
+        </ul>
+        <app-comment-form [slug]="project.slug" (sent)="detail.reload()" />
+      </section>
+    }
   </article>
-} @else {
+} @else if (store.list.hasValue()) {
   <app-not-found />
+} @else {
+  <app-load-state [resource]="store.list" />
 }

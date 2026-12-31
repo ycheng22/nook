@@ -14,6 +14,12 @@
     <router-outlet />
   </main>
 
+  @if (store.problem()) {
+    <p class="panel fixed inset-x-5 bottom-5 z-20 mx-auto max-w-md px-5 py-4" role="alert">
+      {{ store.problem() }}
+    </p>
+  }
+
   <footer class="mt-20 sm:mt-30 border-t border-line py-14 text-soft">
     <p>Want to talk about small tools or bread?</p>
     <a [href]="'mailto:' + site.email" class="text-link text-ink">{{ site.email }}</a>

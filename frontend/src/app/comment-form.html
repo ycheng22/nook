@@ -14,5 +14,8 @@
     }
   </label>
   <button class="btn btn-dark justify-self-start">Send comment</button>
-  <p class="text-soft">Comments are not saved yet. Yours disappears when you refresh.</p>
+  @if (problem()) {
+    <p class="text-error" role="alert">{{ problem() }}</p>
+  }
+  <p class="text-soft">Comments are kept until the API restarts.</p>
 </form>

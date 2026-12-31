@@ -3,14 +3,20 @@
   <p class="mt-4 text-lg text-soft">
     Everything I have finished so far, and how each one was made.
   </p>
-  <p class="mt-6 font-medium">
-    {{ store.projects().length }} projects, {{ store.totalLikes() }}
-    {{ store.totalLikes() === 1 ? 'like' : 'likes' }}
-  </p>
+  @if (store.list.hasValue()) {
+    <p class="mt-6 font-medium">
+      {{ store.projects().length }} projects, {{ store.totalLikes() }}
+      {{ store.totalLikes() === 1 ? 'like' : 'likes' }}
+    </p>
+  }
 </header>
 
-<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-  @for (project of store.projects(); track project.slug) {
-    <app-project-card [project]="project" />
-  }
-</div>
+@if (store.list.hasValue()) {
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    @for (project of store.projects(); track project.slug) {
+      <app-project-card [project]="project" />
+    }
+  </div>
+} @else {
+  <app-load-state [resource]="store.list" />
+}

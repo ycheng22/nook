@@ -1,6 +1,7 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { form, FormField, FormRoot, maxLength, validate } from '@angular/forms/signals';
-import { ProjectStore } from './project-store';
+import { firstValueFrom } from 'rxjs';
 
 const empty = { author: '', body: '' };
 
@@ -10,8 +11,12 @@ const empty = { author: '', body: '' };
   templateUrl: './comment-form.html',
 })
 export class CommentForm {
-  private readonly store = inject(ProjectStore);
+  private readonly http = inject(HttpClient);
   readonly slug = input.required<string>();
+  // Tells the page that there is a new comment
+  readonly sent = output();
+
+  protected readonly problem = signal('');
 
   private readonly draft = signal(empty);
   protected readonly comment = form(
@@ -27,12 +32,18 @@ export class CommentForm {
       maxLength(path.author, 40, { message: 'Keep your name within 40 characters' });
       maxLength(path.body, 280, { message: 'Keep your comment within 280 characters' });
     },
-    { submission: { action: async () => this.send() } },
+    { submission: { action: () => this.send() } },
   );
 
-  private send() {
-    const { author, body } = this.draft();
-    this.store.addComment(this.slug(), { author: author.trim(), body: body.trim() });
-    this.comment().reset(empty);
+  private async send() {
+    const url = `/api/projects/${this.slug()}/comments`;
+    this.problem.set('');
+    try {
+      await firstValueFrom(this.http.post(url, this.draft()));
+      this.comment().reset(empty);
+      this.sent.emit();
+    } catch {
+      this.problem.set("Your comment wasn't sent. Please try again.");
+    }
   }
 }

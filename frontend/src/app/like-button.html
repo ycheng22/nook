@@ -4,7 +4,7 @@
   [class.text-brand-deep]="project().liked"
   [attr.aria-pressed]="project().liked"
   [attr.aria-label]="'Like ' + project().title + ', ' + project().likes + ' likes'"
-  (click)="store.toggleLike(project().slug)"
+  (click)="store.toggleLike(project())"
 >
   <app-icon name="heart" [filled]="project().liked" />
   {{ project().likes }}

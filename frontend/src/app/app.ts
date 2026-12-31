@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { ProjectStore } from './project-store';
 import { site } from './site';
 
 @Component({
@@ -9,4 +10,5 @@ import { site } from './site';
 })
 export class App {
   protected readonly site = site;
+  protected readonly store = inject(ProjectStore);
 }
