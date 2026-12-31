@@ -2,6 +2,8 @@
 
 A small personal site: Angular, FastAPI and Postgres.
 
+Live site: https://hello-nook.vercel.app
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 26, [uv](https://docs.astral.sh/uv/) and a Postgres database. A free [Neon](https://neon.com) project works.
