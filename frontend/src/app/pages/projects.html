@@ -1,5 +1,5 @@
-<header class="py-20 text-center">
-  <h1 class="text-6xl tracking-[-0.04em]">Projects</h1>
+<header class="py-14 sm:py-20 text-center">
+  <h1 class="text-4xl sm:text-6xl tracking-[-0.04em]">Projects</h1>
   <p class="mt-4 text-lg text-soft">
     Everything I have finished so far, and how each one was made.
   </p>
@@ -9,7 +9,7 @@
   </p>
 </header>
 
-<div class="grid grid-cols-3 gap-6">
+<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
   @for (project of store.projects(); track project.slug) {
     <app-project-card [project]="project" />
   }

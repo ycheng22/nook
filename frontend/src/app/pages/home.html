@@ -1,6 +1,8 @@
-<section class="py-24">
-  <h1 class="text-8xl leading-[1.06] font-extrabold tracking-[-0.045em]">{{ site.headline }}</h1>
-  <div class="mt-14 flex items-center gap-9">
+<section class="py-16 sm:py-24">
+  <h1 class="text-5xl sm:text-6xl lg:text-8xl leading-[1.06] font-extrabold tracking-[-0.045em]">
+    {{ site.headline }}
+  </h1>
+  <div class="mt-10 flex flex-col gap-6 lg:mt-14 lg:flex-row lg:items-center lg:gap-9">
     <div class="flex shrink-0 pl-3">
       @for (project of projects(); track project.slug) {
         <a
@@ -20,18 +22,22 @@
 </section>
 
 <section>
-  <div class="mb-7 flex items-end justify-between">
-    <h2 class="text-4xl tracking-[-0.03em]">Pinned projects</h2>
-    <a routerLink="/projects" class="text-link">See all {{ projects().length }} projects</a>
+  <div class="mb-7 flex items-end justify-between gap-4">
+    <h2 class="text-2xl sm:text-4xl tracking-[-0.03em]">Pinned projects</h2>
+    <a routerLink="/projects" class="text-link shrink-0"
+      >See all {{ projects().length }} projects</a
+    >
   </div>
-  <div class="grid grid-cols-3 gap-6">
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
     @for (project of pinned(); track project.slug) {
       <app-project-card [project]="project" />
     }
   </div>
 </section>
 
-<section class="pt-30">
+<section class="pt-20 sm:pt-30">
   <h2 class="sr-only">About me</h2>
-  <p class="max-w-3xl font-head text-2xl leading-normal font-semibold">{{ site.about }}</p>
+  <p class="max-w-3xl font-head text-xl sm:text-2xl leading-normal font-semibold">
+    {{ site.about }}
+  </p>
 </section>

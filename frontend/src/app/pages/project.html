@@ -2,9 +2,9 @@
   <article class="mx-auto max-w-[760px] pt-14">
     <a routerLink="/projects" class="text-link">All projects</a>
     <img [src]="project.image" alt="" class="mt-5 mb-10 w-full rounded-2xl bg-well" />
-    <h1 class="text-6xl tracking-[-0.04em]">{{ project.title }}</h1>
+    <h1 class="text-4xl sm:text-6xl tracking-[-0.04em]">{{ project.title }}</h1>
     <p class="mt-4 text-xl text-soft">{{ project.summary }}</p>
-    <ul class="mt-5 mb-7 flex gap-1.5" aria-label="Made with">
+    <ul class="mt-5 mb-7 flex flex-wrap gap-1.5" aria-label="Made with">
       @for (tag of project.tags; track tag) {
         <li class="rounded-full bg-[#f0f1f3] px-3 py-0.5 text-sm">{{ tag }}</li>
       }

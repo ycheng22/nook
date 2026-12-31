@@ -1,7 +1,7 @@
-<div class="mx-auto max-w-6xl border-x border-line px-16 pt-5">
+<div class="mx-auto max-w-6xl border-x border-line px-5 pt-5 sm:px-16">
   <nav
     aria-label="Main"
-    class="sticky top-5 z-10 mx-auto flex w-[420px] items-center rounded-full border border-line bg-white p-1.5 font-head text-[15px] font-semibold"
+    class="sticky top-5 z-10 mx-auto flex w-full max-w-[420px] items-center rounded-full border border-line bg-white p-1.5 font-head text-[15px] font-semibold"
   >
     <a routerLink="/" class="mr-auto flex items-center gap-2.5 rounded-full pr-2.5">
       <img src="avatar.svg" alt="" width="44" height="44" class="rounded-full" />{{ site.name }}
@@ -14,7 +14,7 @@
     <router-outlet />
   </main>
 
-  <footer class="mt-30 border-t border-line py-14 text-soft">
+  <footer class="mt-20 sm:mt-30 border-t border-line py-14 text-soft">
     <p>Want to talk about small tools or bread?</p>
     <a [href]="'mailto:' + site.email" class="text-link text-ink">{{ site.email }}</a>
   </footer>
