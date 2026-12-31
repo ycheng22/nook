@@ -1,14 +1,15 @@
 from fastapi import APIRouter
 
 from app.content import read_projects
-from app.schemas import Likes, ProjectDetail, ProjectOut
+from app.schemas import Comment, Likes, ProjectDetail, ProjectOut
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
 projects = {project.slug: project for project in read_projects()}
-# Kept in memory for now: restart the API and the likes are gone.
+# Kept in memory for now: restart the API and they are gone.
 # The API can't tell visitors apart yet, so a project has one like or none.
 liked: set[str] = set()
+comments: dict[str, list[Comment]] = {slug: [] for slug in projects}
 
 
 def count_likes(slug: str) -> Likes:
@@ -20,6 +21,7 @@ def describe(slug: str) -> dict:
         **projects[slug].model_dump(),
         **count_likes(slug).model_dump(),
         "image": f"/covers/{slug}.png",
+        "comments": comments[slug],
     }
 
 
@@ -43,3 +45,9 @@ def like(slug: str) -> Likes:
 def unlike(slug: str) -> Likes:
     liked.discard(slug)
     return count_likes(slug)
+
+
+@router.post("/{slug}/comments", status_code=201)
+def add_comment(slug: str, comment: Comment) -> Comment:
+    comments[slug].append(comment)
+    return comment

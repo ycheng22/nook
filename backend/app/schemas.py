@@ -1,6 +1,21 @@
 """What the API sends and accepts. The names are the ones in API.md."""
 
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import BaseModel, StringConstraints
+
+
+# Spaces at both ends are cut off first, so spaces alone count as empty
+def Text(max_length: int):
+    return Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length),
+    ]
+
+
+class Comment(BaseModel):
+    author: Text(40)
+    body: Text(280)
 
 
 class Likes(BaseModel):
@@ -22,3 +37,4 @@ class ProjectOut(Likes):
 
 class ProjectDetail(ProjectOut):
     body: str
+    comments: list[Comment]
